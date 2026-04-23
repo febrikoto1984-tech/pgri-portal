@@ -154,7 +154,11 @@ async function startServer() {
       const auth = getGoogleAuth();
       const doc = new GoogleSpreadsheet(process.env.GOOGLE_SHEET_ID!, auth);
       await doc.loadInfo();
-      let sheet = doc.sheetsByTitle[sheetName];
+      
+      // Pencarian sheet secara case-insensitive
+      let sheet = Object.values(doc.sheetsByTitle).find(
+        (s: any) => s.title.toLowerCase() === sheetName.toLowerCase()
+      ) as any;
       
       // Jika sheet tidak ditemukan
       if (!sheet) {

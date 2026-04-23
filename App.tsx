@@ -139,12 +139,12 @@ const App: React.FC = () => {
   const [transactions, setTransactions] = useState<Transaction[]>(() => getInitialState(FINANCE_KEY, []));
   const [certificates, setCertificates] = useState<Certificate[]>(() => getInitialState(CERT_KEY, []));
   const [news, setNews] = useState<NewsItem[]>(() => {
-    const data = getInitialState(NEWS_KEY, DEFAULT_NEWS);
-    return data.length === 0 ? DEFAULT_NEWS : data;
+    const data = getInitialState(NEWS_KEY, null);
+    return data === null ? DEFAULT_NEWS : data;
   });
   const [agenda, setAgenda] = useState<AgendaItem[]>(() => {
-    const data = getInitialState(AGENDA_KEY, DEFAULT_AGENDA);
-    return data.length === 0 ? DEFAULT_AGENDA : data;
+    const data = getInitialState(AGENDA_KEY, null);
+    return data === null ? DEFAULT_AGENDA : data;
   });
   const [chairperson, setChairperson] = useState<Chairperson>(() => {
     const chair = getInitialState(CHAIRPERSON_KEY, DEFAULT_CHAIRPERSON);
@@ -152,8 +152,8 @@ const App: React.FC = () => {
   });
   const [socialMedia, setSocialMedia] = useState<SocialMediaSettings>(() => getInitialState(SOCIAL_MEDIA_KEY, DEFAULT_SOCIAL));
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
-    const data = getInitialState(DOCS_KEY, DEFAULT_DOCS);
-    return data.length === 0 ? DEFAULT_DOCS : data;
+    const data = getInitialState(DOCS_KEY, null);
+    return data === null ? DEFAULT_DOCS : data;
   });
   
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
@@ -195,16 +195,14 @@ const App: React.FC = () => {
         if (status.googleConfigured) {
           // Fetch individually to prevent one empty sheet from breaking everything
           apiService.getMembers().then(data => { 
-            if (data.length > 0) {
-              const sanitizedData = data.map(m => ({ ...m, status: m.status || 'APPROVED' }));
-              setMembers(deduplicate(sanitizedData)); 
-            }
+            const sanitizedData = data.map(m => ({ ...m, status: m.status || 'APPROVED' }));
+            setMembers(deduplicate(sanitizedData)); 
           }).catch(() => {});
-          apiService.getTransactions().then(data => { if (data.length > 0) setTransactions(deduplicate(data)); }).catch(() => {});
-          apiService.getNews().then(data => { if (data.length > 0) setNews(deduplicate(data)); }).catch(() => {});
-          apiService.getAgenda().then(data => { if (data.length > 0) setAgenda(deduplicate(data)); }).catch(() => {});
-          apiService.getDocuments().then(data => { if (data.length > 0) setDocuments(deduplicate(data)); }).catch(() => {});
-          apiService.getCertificates().then(data => { if (data.length > 0) setCertificates(deduplicate(data)); }).catch(() => {});
+          apiService.getTransactions().then(data => setTransactions(deduplicate(data))).catch(() => {});
+          apiService.getNews().then(data => setNews(deduplicate(data))).catch(() => {});
+          apiService.getAgenda().then(data => setAgenda(deduplicate(data))).catch(() => {});
+          apiService.getDocuments().then(data => setDocuments(deduplicate(data))).catch(() => {});
+          apiService.getCertificates().then(data => setCertificates(deduplicate(data))).catch(() => {});
           
           apiService.getSettings().then(data => {
             if (data && data.length > 0) {
