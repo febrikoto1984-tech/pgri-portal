@@ -1,0 +1,36 @@
+{
+  "name": "pgri-lubuk-sikaping-portal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx --env-file=.env server.ts",
+    "build": "vite build && tsc server.ts --outDir . --module esnext --moduleResolution node --esModuleInterop true --target esnext",
+    "start": "node server.js",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.35.0",
+    "@react-oauth/google": "^0.13.5",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.1.0",
+    "express": "^5.2.1",
+    "firebase": "^12.12.0",
+    "google-auth-library": "^10.6.2",
+    "google-spreadsheet": "^5.2.0",
+    "googleapis": "^171.4.0",
+    "multer": "^2.1.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "recharts": "^3.6.0",
+    "tsx": "^4.21.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}

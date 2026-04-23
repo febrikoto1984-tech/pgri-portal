@@ -1,0 +1,8 @@
+{
+  "name": "PGRI Lubuk Sikaping Portal",
+  "description": "Sistem Portal Digital PGRI Lubuk Sikaping untuk pendataan anggota (SD, SLTP, SLTA), pengelolaan keuangan, publikasi berita/agenda, dan verifikasi anggota secara real-time.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
