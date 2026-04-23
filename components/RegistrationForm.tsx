@@ -6,7 +6,7 @@ import { apiService } from '../services/apiService';
 import { DEFAULT_AVATAR } from '../constants';
 
 interface RegistrationFormProps {
-  onSubmit: (member: Member) => void;
+  onSubmit: (member: Member) => void | Promise<void>;
   onCancel: () => void;
   initialData?: Member;
   existingMembers?: Member[];
@@ -145,8 +145,11 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onSubmit, on
     
     // Validasi NIP/NUPTK Ganda (Hanya untuk pendaftaran baru)
     if (!initialData) {
-      const isDuplicateNip = formData.nip && formData.nip !== '-' && existingMembers.some(m => m.nip === formData.nip);
-      const isDuplicateNuptk = formData.nuptk && formData.nuptk !== '-' && existingMembers.some(m => m.nuptk === formData.nuptk);
+      const cleanNip = formData.nip?.trim();
+      const cleanNuptk = formData.nuptk?.trim();
+      
+      const isDuplicateNip = cleanNip && cleanNip !== '-' && existingMembers.some(m => m.nip?.trim() === cleanNip);
+      const isDuplicateNuptk = cleanNuptk && cleanNuptk !== '-' && existingMembers.some(m => m.nuptk?.trim() === cleanNuptk);
       
       if (isDuplicateNip || isDuplicateNuptk) {
         setErrorMessage(`DATA GAGAL DIKIRIM: ${isDuplicateNip ? 'NIP' : 'NUPTK'} ini sudah terdaftar sebagai anggota PGRI Lubuk Sikaping. Silakan gunakan menu Login atau hubungi Admin.`);
@@ -193,10 +196,15 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onSubmit, on
         status: initialData?.status || MemberStatus.PENDING
       };
       
-      onSubmit(newMember);
-    } catch (error) {
+      await onSubmit(newMember);
+    } catch (error: any) {
       console.error("Submit error:", error);
-      alert("Gagal memproses pendaftaran. Periksa koneksi atau konfigurasi Cloud Anda.");
+      if (error?.message === 'DUPLICATE_ENTRY') {
+        setErrorMessage("GAGAL DAFTAR: NIP atau NUPTK tersebut sudah terdaftar di database kami. Pendaftaran dibatalkan.");
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert("Gagal memproses pendaftaran. Periksa koneksi atau konfigurasi Cloud Anda.");
+      }
     } finally {
       setIsUploading(false);
     }

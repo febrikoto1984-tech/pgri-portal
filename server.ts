@@ -180,6 +180,28 @@ async function startServer() {
         return rows.map(row => row.toObject());
       }
       if (method === 'POST') {
+        // Khusus untuk Members: Cegah duplikat NIP/NUPTK
+        if (sheetName.toLowerCase() === 'members') {
+          const rows = await sheet.getRows();
+          
+          const cleanNip = data.nip?.toString().trim();
+          const cleanNuptk = data.nuptk?.toString().trim();
+          
+          const isDuplicate = rows.some((row: any) => {
+             const rowNip = row.get('nip')?.toString().trim();
+             const rowNuptk = row.get('nuptk')?.toString().trim();
+             
+             const matchNip = cleanNip && cleanNip !== '-' && rowNip === cleanNip;
+             const matchNuptk = cleanNuptk && cleanNuptk !== '-' && rowNuptk === cleanNuptk;
+             
+             return matchNip || matchNuptk;
+          });
+          
+          if (isDuplicate) {
+            throw new Error('DUPLICATE_ENTRY');
+          }
+        }
+        
         // Safety: Truncate values exceeding 45,000 chars to avoid Google Sheets 50,000 char cell limit
         const safeData = { ...data };
         Object.keys(safeData).forEach(key => {

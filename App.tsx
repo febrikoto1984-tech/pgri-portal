@@ -301,9 +301,13 @@ const App: React.FC = () => {
       addNotification(editingMember ? 'Update Data' : 'Anggota Baru', `${m.fullName} telah ${editingMember ? 'diperbarui' : 'terdaftar'} di sistem.`, 'info');
       setShowToast(true);
       setTimeout(() => setShowToast(false), 4000);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to save member to cloud:", err);
-      alert("Pendaftaran berhasil disimpan di browser, namun gagal sinkron ke Cloud Google Sheets.");
+      if (err.message === 'DUPLICATE_ENTRY') {
+        throw err; // Biarkan dilempar kembali ke RegistrationForm
+      } else {
+        alert("Pendaftaran berhasil disimpan di browser, namun gagal sinkron ke Cloud Google Sheets.");
+      }
     }
   };
 

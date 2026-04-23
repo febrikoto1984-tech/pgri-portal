@@ -16,7 +16,14 @@ async function postData<T>(sheet: string, data: any): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error(`Failed to save to ${sheet}`);
+  
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    if (errData.error === 'DUPLICATE_ENTRY') {
+      throw new Error('DUPLICATE_ENTRY');
+    }
+    throw new Error(`Failed to save to ${sheet}`);
+  }
   return res.json();
 }
 
